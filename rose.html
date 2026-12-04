@@ -1,87 +1,52 @@
-.petal {
-position: absolute;
-top: -60px;
-border-radius: 70% 20% 65% 35%;
-background: radial-gradient(
-at 25% 25%,
-#ffb3c5,
-#d92d62 45%,
-#650a27
-);
-box-shadow: 0 0 5px #ff4a7d55;
-animation: falling linear forwards;
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
 }
 
-@keyframes falling {
-0% {
-transform: translateY(-60px) rotate(0deg);
-opacity: 0;
+.petal {
+  position: absolute;
+  top: -40px;
+  width: 17px;
+  height: 25px;
+  border-radius: 70% 20% 65% 35%;
+  background: radial-gradient(
+    at 25% 25%,
+    #ffb3c5,
+    #d92d62 45%,
+    #650a27
+  );
+  box-shadow: 0 0 5px #ff4a7d55;
+  animation: fall linear infinite;
 }
-10% {
-opacity: 1;
-}
-90% {
-opacity: 1;
-}
-100% {
-transform: translate(80px, 110vh)
-rotate(360deg);
-opacity: 0;
-}
+
+@keyframes fall {
+  from {
+    transform: translate(0,0)
+    rotate(0deg);
+  }
+  to {
+    transform: translate(35px,110vh)
+    rotate(320deg);
+  }
 }
 </style>
-
-function roseEffect() {
-for (let i = 0; i < 35; i++) {
-let p = document.createElement('div');
-p.className = 'petal';
-
-let size = 12 + Math.random() * 16;
-
-p.style.width = size + 'px';
-p.style.height = size * 1.5 + 'px';
-p.style.left = Math.random() * 100 + '%';
-p.style.animationDuration =
-  (4 + Math.random() * 2) + 's';
-p.style.animationDelay =
-  Math.random() * 1.5 + 's';
-
-document.body.appendChild(p);
-
-setTimeout(() => p.remove(), 8500);
+</head>
+<body>
+<script>
+for(let i=0;i<24;i++){
+  let p=document.createElement('div');
+  p.className='petal';
+  p.style.left=(i*37%100)+'%';
+  p.style.animationDuration=(3+i%4)+'s';
+  p.style.animationDelay=-(i*.47)+'s';
+  document.body.appendChild(p);
 }
-}
-
-function connect() {
-const ws = new WebSocket(
-'ws://localhost:21213/'
-);
-
-ws.onmessage = function(e) {
-try {
-const msg = JSON.parse(e.data);
-const d = msg.data || {};
-
-  if (msg.event === 'gift') {
-    if (
-      String(d.giftName).toLowerCase()
-      === 'rose'
-    ) {
-      if (d.giftType === 1 &&
-          !d.repeatEnd) return;
-
-      roseEffect();
-    }
-  }
-} catch (err) {}
-};
-
-ws.onclose = () => setTimeout(connect, 3000);
-}
-
-if (location.search.includes('test=1')) {
-roseEffect();
-setInterval(roseEffect, 8500);
-} else {
-connect();
-}
+</script>
+</body>
+</html>
