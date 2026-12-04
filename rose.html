@@ -39,6 +39,42 @@ body {
 </head>
 <body>
 <script>
+function roseEffect(){
+  for(let i=0;i<24;i++){
+    let p=document.createElement('div');
+    p.className='petal';
+    p.style.left=(i*37%100)+'%';
+    p.style.animationDuration=(3+i%4)+'s';
+    p.style.animationDelay=-(i*.47)+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),6000);
+  }
+}
+
+function connect(){
+  const ws=new WebSocket('ws://localhost:21213/');
+
+  ws.onmessage=function(e){
+    const msg=JSON.parse(e.data);
+    const d=msg.data||{};
+
+    if(msg.event==='gift' &&
+       String(d.giftName).toLowerCase()==='rose'){
+      if(d.giftType===1 && !d.repeatEnd)return;
+      roseEffect();
+    }
+  };
+
+  ws.onclose=()=>setTimeout(connect,3000);
+}
+
+if(location.search.includes('test=1')){
+  roseEffect();
+  setInterval(roseEffect,7000);
+}else{
+  connect();
+}
+</script>
 for(let i=0;i<24;i++){
   let p=document.createElement('div');
   p.className='petal';
